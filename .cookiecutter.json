@@ -1,0 +1,11 @@
+{
+  "_template": "gh:cjolowicz/cookiecutter-hypermodern-python",
+  "author": "Eric Evans",
+  "email": "ciresnave@yahoo.com",
+  "friendly_name": "Pyproject2Sphinx",
+  "github_user": "ciresnave",
+  "license": "MIT",
+  "package_name": "pyproject2sphinx",
+  "project_name": "pyproject2sphinx",
+  "version": "0.0.1"
+}

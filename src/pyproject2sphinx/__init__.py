@@ -1,0 +1,1 @@
+"""Pyproject2Sphinx."""
