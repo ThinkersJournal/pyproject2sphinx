@@ -1,15 +1,29 @@
 """
-PyProject2Sphinx pulls information from pyproject.toml into generated Sphinx docs.
+PyProject2Sphinx pulls information from poetry's pyproject.toml into generated Sphinx docs.
 
 See `our pyproject2sphinx docs <https://pyproject2sphinx.readthedocs.io/>`_ for further information.
 """
 from importlib.metadata import version
+from pathlib import Path
 
 from docutils import nodes
 from docutils.parsers.rst import Directive
 
 from tomlkit import parse
+from memoization import cached
+import requests
+from pydantic import BaseModel
 
+
+class PyPiPackage(BaseModel):
+    
+    
+
+
+def getPackageInfoFromPyPi(packageName: str) -> ****:
+    PackageInfo = requests.get(packageName, timeout=3)
+    ****
+    
 
 class Dependencies(Directive):
     """
@@ -31,8 +45,11 @@ class Dependencies(Directive):
         """
         finished_list = nodes.bullet_list()
 
-        pyproject = parse("pyproject.toml")
-        for 
+        pyproject_string = Path('pyproject.toml').read_text()
+        pyproject = parse(pyproject_string)
+        for key, value in pyproject['tool']['poetry']['dependencies']:
+            ****
+            finished_list.append(****)
 
         paragraph_node = nodes.paragraph(text='Hello World!')
         return [paragraph_node]
@@ -50,6 +67,7 @@ class ExtraDependencies(Directive):
     def run(self):
         paragraph_node = nodes.paragraph(text='Hello World!')
         return [paragraph_node]
+
 
 def setup(app):
     app.add_directive("Dependencies", Dependencies)
