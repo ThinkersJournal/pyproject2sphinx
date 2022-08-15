@@ -21,7 +21,7 @@ Changelog = "https://github.com/ciresnave/pyproject2sphinx/releases"
 [tool.poetry.dependencies]
 python = "^3.6.1"
 click = "^8.0.1"
-tomlkit = "^0.7.2"
+tomlkit = "^0.11.4"
 memoization = "^0.4.0"
 requests = "^2.25.1"
 pydantic = "^1.8.2"
