@@ -1,81 +1,117 @@
-"""
-PyProject2Sphinx pulls information from poetry's pyproject.toml into generated Sphinx docs.
+"""Sphinx directives that list the dependencies in ``pyproject.toml``.
 
-See `our pyproject2sphinx docs <https://pyproject2sphinx.readthedocs.io/>`_ for further information.
+Both the ``[project]`` table and Poetry's ``[tool.poetry]`` table are read. The file is the
+first ``pyproject.toml`` found in the Sphinx source directory or above it.
 """
+
+import tomllib
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 from docutils import nodes
-from docutils.parsers.rst import Directive
-
-from tomlkit import parse
-from memoization import cached
-import requests
-from pydantic import BaseModel
+from sphinx.application import Sphinx
+from sphinx.util.docutils import SphinxDirective
 
 
-class PyPiPackage(BaseModel):
-    
-    
+def _bullet_list(items: list[str]) -> nodes.bullet_list:
+    result = nodes.bullet_list()
+    for item in items:
+        result += nodes.list_item("", nodes.paragraph(text=item))
+    return result
 
 
-def getPackageInfoFromPyPi(packageName: str) -> ****:
-    PackageInfo = requests.get(packageName, timeout=3)
-    ****
-    
-
-class Dependencies(Directive):
-    """
-    Dependencies class handles the Dependencies Sphinx directive.
-
-    The list of dependencies are pulled from the pyproject.toml and added
-    to the generated Sphinx doc as a bulleted list.
-    """
-
-    def run(self):
-        """
-        run is called by Sphinx when it finds the Dependencies directive in
-        an input file.  The run function uses tomlkit to parse the
-        pyproject.toml file and return the dependencies listed there as a
-        bulleted list.
-
-        :return: Returns the node containing the bulleted list
-        :rtype: nodes.bullet_list
-        """
-        finished_list = nodes.bullet_list()
-
-        pyproject_string = Path('pyproject.toml').read_text()
-        pyproject = parse(pyproject_string)
-        for key, value in pyproject['tool']['poetry']['dependencies']:
-            ****
-            finished_list.append(****)
-
-        paragraph_node = nodes.paragraph(text='Hello World!')
-        return [paragraph_node]
+def _poetry_entry(name: str, spec: Any) -> str:
+    constraint = spec.get("version", "") if isinstance(spec, dict) else spec
+    return f"{name} {constraint}" if isinstance(constraint, str) and constraint else name
 
 
-class OptionalDependencies(Directive):
-
-    def run(self):
-        paragraph_node = nodes.paragraph(text='Hello World!')
-        return [paragraph_node]
+def _is_optional(spec: Any) -> bool:
+    return isinstance(spec, dict) and bool(spec.get("optional"))
 
 
-class ExtraDependencies(Directive):
+def _poetry_dependencies(data: dict[str, Any], optional: bool) -> list[str]:
+    table = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
+    return [
+        _poetry_entry(name, spec)
+        for name, spec in table.items()
+        if name != "python" and _is_optional(spec) is optional
+    ]
 
-    def run(self):
-        paragraph_node = nodes.paragraph(text='Hello World!')
-        return [paragraph_node]
+
+def required_dependencies(data: dict[str, Any]) -> list[str]:
+    """Return the dependencies that are always installed."""
+    project = data.get("project", {})
+    if "dependencies" in project:
+        return list(project["dependencies"])
+    return _poetry_dependencies(data, optional=False)
 
 
-def setup(app):
-    app.add_directive("Dependencies", Dependencies)
-    app.add_directive("OptionalDependencies", OptionalDependencies)
-    app.add_directive("ExtraDependencies", ExtraDependencies)
+def extras(data: dict[str, Any]) -> dict[str, list[str]]:
+    """Return the dependencies of each extra."""
+    project = data.get("project", {})
+    if "optional-dependencies" in project:
+        return {name: list(deps) for name, deps in project["optional-dependencies"].items()}
+    table = data.get("tool", {}).get("poetry", {}).get("extras", {})
+    return {name: list(deps) for name, deps in table.items()}
 
+
+def optional_dependencies(data: dict[str, Any]) -> list[str]:
+    """Return the dependencies that are only installed on request."""
+    from_extras = [dep for deps in extras(data).values() for dep in deps]
+    if "optional-dependencies" in data.get("project", {}):
+        return list(dict.fromkeys(from_extras))
+    return _poetry_dependencies(data, optional=True)
+
+
+class _PyprojectDirective(SphinxDirective):
+    """Base class: read ``pyproject.toml`` and render a list from it."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        raise NotImplementedError
+
+    def run(self) -> list[nodes.Node]:
+        source = Path(self.env.srcdir).resolve()
+        for directory in (source, *source.parents):
+            path = directory / "pyproject.toml"
+            if path.is_file():
+                break
+        else:
+            raise self.error(f"no pyproject.toml in {source} or above it")
+        self.env.note_dependency(str(path))
+        items = self.items(tomllib.loads(path.read_text(encoding="utf-8")))
+        return [_bullet_list(items)] if items else []
+
+
+class Dependencies(_PyprojectDirective):
+    """List the required dependencies."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return required_dependencies(data)
+
+
+class OptionalDependencies(_PyprojectDirective):
+    """List the optional dependencies."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return optional_dependencies(data)
+
+
+class ExtraDependencies(_PyprojectDirective):
+    """List each extra with its dependencies."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return [f"{name}: {', '.join(deps)}" for name, deps in extras(data).items()]
+
+
+def setup(app: Sphinx) -> dict[str, Any]:
+    """Register the directives with Sphinx."""
+    # docutils lowercases the name in the source before looking it up.
+    app.add_directive("dependencies", Dependencies)
+    app.add_directive("optionaldependencies", OptionalDependencies)
+    app.add_directive("extradependencies", ExtraDependencies)
     return {
-        'version': version('pyproject2sphinx'),
-        'parallel_read_safe': True,
-        'parallel_write_safe': True,
+        "version": version("pyproject2sphinx"),
+        "parallel_read_safe": True,
+        "parallel_write_safe": True,
     }

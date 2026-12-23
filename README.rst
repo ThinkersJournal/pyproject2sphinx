@@ -1,106 +1,60 @@
-Pyproject2Sphinx
+pyproject2sphinx
 ================
 
-|PyPI| |Python Version| |License|
-
-|Read the Docs| |Tests| |Codecov|
-
-|pre-commit| |Black|
-
-.. |PyPI| image:: https://img.shields.io/pypi/v/pyproject2sphinx.svg
-   :target: https://pypi.org/project/pyproject2sphinx/
-   :alt: PyPI
-.. |Python Version| image:: https://img.shields.io/pypi/pyversions/pyproject2sphinx
-   :target: https://pypi.org/project/pyproject2sphinx
-   :alt: Python Version
-.. |License| image:: https://img.shields.io/pypi/l/pyproject2sphinx
-   :target: https://opensource.org/licenses/MIT
-   :alt: License
-.. |Read the Docs| image:: https://img.shields.io/readthedocs/pyproject2sphinx/latest.svg?label=Read%20the%20Docs
-   :target: https://pyproject2sphinx.readthedocs.io/
-   :alt: Read the documentation at https://pyproject2sphinx.readthedocs.io/
-.. |Tests| image:: https://github.com/ciresnave/pyproject2sphinx/workflows/Tests/badge.svg
-   :target: https://github.com/ciresnave/pyproject2sphinx/actions?workflow=Tests
-   :alt: Tests
-.. |Codecov| image:: https://codecov.io/gh/ciresnave/pyproject2sphinx/branch/main/graph/badge.svg
-   :target: https://codecov.io/gh/ciresnave/pyproject2sphinx
-   :alt: Codecov
-.. |pre-commit| image:: https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white
-   :target: https://github.com/pre-commit/pre-commit
-   :alt: pre-commit
-.. |Black| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
-   :alt: Black
-
-Warning: Work in progress!  Not fully functional!
-
-Overview
---------
-
-* TODO
-
-
-Features
---------
-
-* TODO
-
-
-Requirements
-------------
-
-* TODO
-
-
-Installation
-------------
-
-You can install *Pyproject2Sphinx* via pip_ from PyPI_:
-
-.. code:: console
-
-   $ pip install pyproject2sphinx
-
+A Sphinx extension that lists the dependencies in ``pyproject.toml``. Work in progress: it
+is not published to PyPI and its interface can change.
 
 Usage
 -----
 
-Please see the `Command-line Reference <Usage_>`_ for details.
+In ``conf.py``:
 
+.. code:: python
 
-Contributing
-------------
+   extensions = ["pyproject2sphinx"]
 
-Contributions are very welcome.
-To learn more, see the `Contributor Guide`_.
+In a page:
 
+.. code:: rst
+
+   .. Dependencies::
+
+   .. OptionalDependencies::
+
+   .. ExtraDependencies::
+
+``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
+only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
+table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
+in the Sphinx source directory or above it.
+
+The ``pyproject2sphinx`` command does nothing yet.
+
+.. github-only
+
+Development
+-----------
+
+Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+
+.. code:: console
+
+   $ uv sync
+   $ uv run ruff check
+   $ uv run mypy
+   $ uv run pytest
+
+See the `Contributor Guide <CONTRIBUTING.rst>`_.
 
 License
 -------
 
-Distributed under the terms of the `MIT license`_,
-*Pyproject2Sphinx* is free and open source software.
-
-
-Issues
-------
-
-If you encounter any problems,
-please `file an issue`_ along with a detailed description.
-
+MIT, see `LICENSE.rst <LICENSE.rst>`_.
 
 Credits
 -------
 
-This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter`_ template.
-
-.. _@cjolowicz: https://github.com/cjolowicz
-.. _Cookiecutter: https://github.com/audreyr/cookiecutter
-.. _MIT license: https://opensource.org/licenses/MIT
-.. _PyPI: https://pypi.org/
-.. _Hypermodern Python Cookiecutter: https://github.com/cjolowicz/cookiecutter-hypermodern-python
-.. _file an issue: https://github.com/ciresnave/pyproject2sphinx/issues
-.. _pip: https://pip.pypa.io/
-.. github-only
-.. _Contributor Guide: CONTRIBUTING.rst
-.. _Usage: https://pyproject2sphinx.readthedocs.io/en/latest/usage.html
+This project was generated from
+`@cjolowicz <https://github.com/cjolowicz>`_'s
+`Hypermodern Python Cookiecutter <https://github.com/cjolowicz/cookiecutter-hypermodern-python>`_
+template.
