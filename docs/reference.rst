@@ -1,13 +1,5 @@
 Reference
 =========
 
-.. contents::
-    :local:
-    :backlinks: none
-
-
-pyproject2sphinx.__main__
--------------------------
-
-.. automodule:: pyproject2sphinx.__main__
-   :members:
+.. automodule:: pyproject2sphinx.pyproject2sphinx
+   :members: required_dependencies, optional_dependencies, extras

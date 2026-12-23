@@ -1,7 +1,6 @@
 """Sphinx configuration."""
 from datetime import datetime
 
-
 project = "Pyproject2Sphinx"
 author = "Eric Evans"
 copyright = f"{datetime.now().year}, {author}"
