@@ -4,6 +4,16 @@ pyproject2sphinx
 A Sphinx extension that lists the dependencies in ``pyproject.toml``. Work in progress: it
 is not published to PyPI and its interface can change.
 
+Install
+-------
+
+Python 3.12 or newer and Sphinx 9.1.1 or newer. From a clone of
+https://github.com/ciresnave/pyproject2sphinx, into the environment that builds your docs:
+
+.. code:: console
+
+   $ pip install .
+
 Usage
 -----
 
@@ -26,7 +36,15 @@ In a page:
 ``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
 only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
-in the Sphinx source directory or above it.
+in the Sphinx source directory or above it. The search stops at that file, whatever it holds.
+
+Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
+flat list of every package in any extra, without repeats, and ``ExtraDependencies`` groups the
+same packages by extra. In Poetry, ``OptionalDependencies`` lists the entries marked
+``optional = true``. Where a file has both tables, ``project.dependencies`` and
+``project.optional-dependencies`` each win over their Poetry counterpart when present.
+Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
+nothing to list renders nothing.
 
 The ``pyproject2sphinx`` command does nothing yet.
 
