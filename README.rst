@@ -36,14 +36,14 @@ In a page:
 ``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
 only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
-in the Sphinx source directory or above it. The search stops at that file, whatever it holds: if it has neither table, nothing renders and no farther file is tried.
+in the Sphinx source directory or above it. The search stops at that file, whatever it holds: if it has neither table, nothing renders and no farther file is tried (the search has already ended).
 
 Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
 flat list of every package in any extra, without repeats (the same text twice; the first keeps its place), and ``ExtraDependencies`` groups the
 same packages by extra. In a file with no ``[project.optional-dependencies]``, ``OptionalDependencies`` lists Poetry's
 entries marked ``optional = true``. Where a file has both tables, ``project.dependencies`` and
 ``project.optional-dependencies`` each win over their Poetry counterpart when the key is there, even if it is empty.
-A ``[project]`` that gives its dependencies as ``dynamic`` has no ``dependencies`` key, so Poetry's are used, or nothing renders. Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
+A ``[project]`` that gives its dependencies as ``dynamic`` has no ``dependencies`` key, so Poetry's ``[tool.poetry.dependencies]`` are used, or nothing renders. Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
 nothing to list renders nothing.
 
 Each package is one bullet, in file order, written as it appears in the file (environment markers and
