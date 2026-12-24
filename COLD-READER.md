@@ -1,0 +1,11 @@
+# Cold-reader trial (README only), 2026-12-24
+
+Reader: fresh Sonnet subagent, README pasted, no tools. (An earlier Haiku reading of the same text is **not** a cold trial; its guesses were a subset.) 28 guesses, 5 tensions.
+
+Fixed in README, each pinned by a test in `tests/test_readme_claims_more.py` (guesses 3,4,5,6,7,12,14,19,20,22):
+- output is one bullet per package, file order, as written (markers, case kept); Poetry entries `name constraint`, `python` skipped, `optional = true` only in OptionalDependencies; ExtraDependencies one bullet per extra, from `[project.optional-dependencies]` else `[tool.poetry.extras]`.
+- directive names ignore case, take no arguments (1,2); editing the file triggers a rebuild (12, `note_dependency`).
+- no file: error logged, nothing rendered (22); invalid TOML: `TOMLDecodeError` stops the build.
+
+Left, with reasons: Poetry dict-style git/path dependencies show name plus `version` only (8, shown as the code does; not worth a sentence); MyST (24) and non-HTML builders (25) untested here; `parallel_read_safe` (27) is declared True in `setup`; pinning a commit (28) is the reader's own advice.
+Not run: a second README trial on the text edited after this one (untrialled).

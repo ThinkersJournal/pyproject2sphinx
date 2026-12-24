@@ -46,6 +46,15 @@ same packages by extra. In Poetry, ``OptionalDependencies`` lists the entries ma
 Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
 nothing to list renders nothing.
 
+Each package is one bullet, in file order, written as it appears in the file (markers and
+case kept). Poetry entries read ``name constraint``; Poetry's ``python`` entry is skipped, and
+an entry marked ``optional = true`` is in ``OptionalDependencies`` and not in ``Dependencies``.
+``ExtraDependencies`` is one bullet per extra, ``name: package, package``, from
+``[project.optional-dependencies]`` or else Poetry's ``[tool.poetry.extras]``. The directive
+names ignore case, and take no arguments. If no ``pyproject.toml`` is found the build logs an
+error and the directive renders nothing; a file that is not valid TOML stops the build with
+``tomllib.TOMLDecodeError``. Editing the file triggers a rebuild of the pages that use it.
+
 The ``pyproject2sphinx`` command does nothing yet.
 
 .. github-only

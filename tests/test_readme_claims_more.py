@@ -91,3 +91,62 @@ def test_the_readme_floor_matches_the_declared_requirements() -> None:
     assert project["requires-python"] == f">={claimed[1]}"
     assert f"sphinx>={claimed[2]}" in project["dependencies"]
     assert f"Python {claimed[1]} or newer and `uv" in readme  # the Development section
+
+
+def test_entries_are_bullets_in_file_order_written_as_in_the_file(tmp_path: Path) -> None:
+    pyproject = """
+[project]
+dependencies = ["zeta>=1; python_version<'3.9'", "Foo_Bar", "alpha"]
+"""
+    text = build(tmp_path, pyproject, "dependencies")
+
+    lines = [line for line in text.splitlines() if line.startswith("* ")]
+    assert lines == ["* zeta>=1; python_version<'3.9'", "* Foo_Bar", "* alpha"]
+
+
+def test_poetry_optional_entries_are_only_in_optional_and_extras_come_from_poetry(
+    tmp_path: Path,
+) -> None:
+    from .test_directives import POETRY
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    deps = build(tmp_path / "a", POETRY, "Dependencies")
+    extras = build(tmp_path / "b", POETRY, "ExtraDependencies")
+
+    assert "* click ^8" in deps and "rich" not in deps and "python" not in deps
+    assert "* cli: rich" in extras
+
+
+def test_a_missing_file_logs_an_error_and_renders_nothing(tmp_path: Path) -> None:
+    from io import StringIO
+
+    from sphinx.application import Sphinx
+    from sphinx.util.docutils import docutils_namespace
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "conf.py").write_text('extensions = ["pyproject2sphinx"]\n', encoding="utf-8")
+    (docs / "index.rst").write_text("Page\n====\n\n.. Dependencies::\n", encoding="utf-8")
+    warnings = StringIO()
+    with docutils_namespace():
+        Sphinx(
+            docs,
+            docs,
+            tmp_path / "out",
+            tmp_path / "dt",
+            "text",
+            status=None,
+            warning=warnings,
+        ).build()
+
+    assert "no pyproject.toml" in warnings.getvalue()
+    assert (tmp_path / "out" / "index.txt").read_text(encoding="utf-8").split() == [
+        "Page",
+        "****",
+    ]
+
+
+def test_a_file_that_is_not_toml_stops_the_build(tmp_path: Path) -> None:
+    with pytest.raises(tomllib.TOMLDecodeError):
+        build(tmp_path, "[project\n", "Dependencies")
