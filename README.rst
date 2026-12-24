@@ -7,7 +7,7 @@ is not published to PyPI and its interface can change.
 Install
 -------
 
-Python 3.12 or newer and Sphinx 9.1.1 or newer. From a clone of
+Python 3.13 or newer and Sphinx 9.2.0 or newer. From a clone of
 https://github.com/ciresnave/pyproject2sphinx, into the environment that builds your docs:
 
 .. code:: console
@@ -53,7 +53,7 @@ The ``pyproject2sphinx`` command does nothing yet.
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 
