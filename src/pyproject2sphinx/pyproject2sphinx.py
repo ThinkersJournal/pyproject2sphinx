@@ -104,6 +104,24 @@ def project_metadata(data: dict[str, Any]) -> list[str]:
     return items
 
 
+def dependency_groups(data: dict[str, Any]) -> dict[str, list[str]]:
+    """Return the dependencies of each group.
+
+    ``[dependency-groups]`` is used if the file has it (``include-group`` entries are skipped),
+    otherwise Poetry's ``[tool.poetry.group.<name>.dependencies]`` tables.
+    """
+    if "dependency-groups" in data:
+        return {
+            name: [dep for dep in deps if isinstance(dep, str)]
+            for name, deps in data["dependency-groups"].items()
+        }
+    groups = data.get("tool", {}).get("poetry", {}).get("group", {})
+    return {
+        name: [_poetry_entry(dep, spec) for dep, spec in group.get("dependencies", {}).items()]
+        for name, group in groups.items()
+    }
+
+
 class _PyprojectDirective(SphinxDirective):
     """Base class: read ``pyproject.toml`` and render a list from it."""
 
@@ -151,6 +169,16 @@ class ProjectMetadata(_PyprojectDirective):
         return project_metadata(data)
 
 
+class GroupDependencies(_PyprojectDirective):
+    """List each dependency group with its dependencies."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return [
+            f"{name}: {', '.join(deps)}"
+            for name, deps in dependency_groups(data).items()
+        ]
+
+
 def setup(app: Sphinx) -> dict[str, Any]:
     """Register the directives with Sphinx."""
     # docutils lowercases the name in the source before looking it up.
@@ -158,6 +186,7 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.add_directive("optionaldependencies", OptionalDependencies)
     app.add_directive("extradependencies", ExtraDependencies)
     app.add_directive("projectmetadata", ProjectMetadata)
+    app.add_directive("groupdependencies", GroupDependencies)
     return {
         "version": version("pyproject2sphinx"),
         "parallel_read_safe": True,

@@ -1,7 +1,7 @@
 # Roadmap
 
 1. Done (branch `features`): a `ProjectMetadata` directive lists name, version, description, authors (names only) and URLs. Additive.
-2. Read Poetry dependency groups.
+2. Done (branch `features`): a `GroupDependencies` directive lists `[dependency-groups]` or else Poetry's groups; the other three directives still ignore groups. Additive.
 3. Give the command something to do, or remove it.
 4. A fresh reader given only the README uses the extension with no guesses; fix what they guess.
 5. Keep dependencies at their latest versions and the newest Python in CI.

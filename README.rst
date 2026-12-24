@@ -35,6 +35,8 @@ In a page:
 
    .. ProjectMetadata::
 
+   .. GroupDependencies::
+
 ``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
 only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
@@ -42,12 +44,14 @@ in the Sphinx source directory or above it. The search stops at that file, whate
 
 ``ProjectMetadata`` lists, one bullet each and in this order, ``name: ``, ``version: ``, ``description: ``, ``authors: `` (names only, comma separated, never the email addresses) and then one ``label: url`` bullet per URL. A field the file does not give is left out. The ``[project]`` table is used if the file has one, whole, and Poetry's ``[tool.poetry]`` only otherwise; for Poetry the URLs are ``[tool.poetry.urls]`` followed by ``homepage``, ``repository`` and ``documentation``.
 
+``GroupDependencies`` is one bullet per group, ``name: package, package``, from ``[dependency-groups]`` (entries that are ``{include-group = ...}`` tables are skipped) or, if the file has no ``[dependency-groups]``, from Poetry's ``[tool.poetry.group.<name>.dependencies]`` (written ``name constraint``, optional ones included). A group with no packages shows as ``name:``.
+
 Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
 flat list of every package in any extra, without repeats (the same text twice; the first keeps its place), and ``ExtraDependencies`` groups the
 same packages by extra. In a file with no ``[project.optional-dependencies]``, ``OptionalDependencies`` lists Poetry's
 entries marked ``optional = true``. Where a file has both tables, ``project.dependencies`` and
 ``project.optional-dependencies`` each win over their Poetry counterpart when the key is there, even if it is empty.
-A ``[project]`` that gives its dependencies as ``dynamic`` has no ``dependencies`` key, so Poetry's ``[tool.poetry.dependencies]`` are used, or nothing renders. Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
+A ``[project]`` that gives its dependencies as ``dynamic`` has no ``dependencies`` key, so Poetry's ``[tool.poetry.dependencies]`` are used, or nothing renders. ``Dependencies``, ``OptionalDependencies`` and ``ExtraDependencies`` do not read dependency groups; ``GroupDependencies`` does (below). A directive with
 nothing to list renders nothing.
 
 Each package is one bullet, in file order, written as it appears in the file (environment markers and

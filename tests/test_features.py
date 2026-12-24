@@ -89,3 +89,58 @@ def test_project_metadata_with_neither_table_renders_nothing(tmp_path: Path) -> 
         "Page",
         "****",
     ]
+
+
+GROUPS = """
+[project]
+name = "g"
+dependencies = ["real"]
+[tool.poetry.group.dev.dependencies]
+pytest = "^9"
+rich = {version = "^13", optional = true}
+[tool.poetry.group.docs.dependencies]
+sphinx = {version = "^9"}
+[tool.poetry.group.empty.dependencies]
+"""
+
+
+def test_group_dependencies_list_each_poetry_group(tmp_path: Path) -> None:
+    text = build(tmp_path, GROUPS, "GroupDependencies")
+
+    assert _lines(text) == ["dev: pytest ^9, rich ^13", "docs: sphinx ^9", "empty:"]
+
+
+def test_group_dependencies_read_pep_735_groups_when_poetry_has_none(tmp_path: Path) -> None:
+    pyproject = '[dependency-groups]\ntest = ["pytest>=9", "coverage"]\nlint = []\n'
+
+    assert _lines(build(tmp_path, pyproject, "GroupDependencies")) == [
+        "test: pytest>=9, coverage",
+        "lint:",
+    ]
+
+
+def test_group_dependencies_prefer_dependency_groups_when_both_exist(tmp_path: Path) -> None:
+    pyproject = '[dependency-groups]\na = ["x"]\n[tool.poetry.group.b.dependencies]\ny = "1"\n'
+
+    assert _lines(build(tmp_path, pyproject, "GroupDependencies")) == ["a: x"]
+
+
+def test_group_dependencies_skip_include_group_tables(tmp_path: Path) -> None:
+    pyproject = (
+        '[dependency-groups]\nall = [{include-group = "test"}, "extra"]\ntest = ["t"]\n'
+    )
+
+    assert _lines(build(tmp_path, pyproject, "GroupDependencies")) == ["all: extra", "test: t"]
+
+
+def test_group_dependencies_with_no_groups_render_nothing(tmp_path: Path) -> None:
+    assert build(tmp_path, '[project]\nname = "x"\n', "GroupDependencies").split() == [
+        "Page",
+        "****",
+    ]
+
+
+def test_the_other_directives_still_ignore_groups(tmp_path: Path) -> None:
+    for directive in ("Dependencies", "OptionalDependencies", "ExtraDependencies"):
+        (tmp_path / directive).mkdir()
+        assert "pytest" not in build(tmp_path / directive, GROUPS, directive)
