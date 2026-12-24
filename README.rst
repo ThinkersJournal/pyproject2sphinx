@@ -55,6 +55,12 @@ names ignore case, and take no arguments. If no ``pyproject.toml`` is found the 
 error and the directive renders nothing; a file that is not valid TOML stops the build with
 ``tomllib.TOMLDecodeError``. Editing the file triggers a rebuild of the pages that use it.
 
+In Poetry, a table with a ``version`` shows as ``name version`` (its ``extras`` and markers are
+dropped), ``"*"`` as ``name *``, and a git or path table or a list of alternative constraints
+as the name alone. Poetry's extras list package names, shown as written. An extra with no
+packages shows as ``name:``. Giving a directive an argument or content is a docutils error
+(it fails a ``-W`` build) and renders nothing.
+
 The ``pyproject2sphinx`` command does nothing yet.
 
 .. github-only

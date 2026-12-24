@@ -170,3 +170,58 @@ b = ["Rich"]
 """
     lines = build(tmp_path / "b", repeats, "OptionalDependencies").splitlines()
     assert [line for line in lines if line.startswith("* ")] == ["* Rich", "* rich"]
+
+
+def test_poetry_entries_with_tables_lists_and_stars(tmp_path: Path) -> None:
+    pyproject = """
+[tool.poetry.dependencies]
+python = "^3.12"
+a = {git = "https://example.test/a"}
+b = "*"
+c = [{version = "^1", python = "<3.9"}, {version = "^2"}]
+d = {version = "^3", extras = ["e"]}
+[tool.poetry.extras]
+empty = []
+z = ["a"]
+"""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    deps = build(tmp_path / "a", pyproject, "Dependencies")
+    extras = build(tmp_path / "b", pyproject, "ExtraDependencies")
+
+    assert [x for x in deps.splitlines() if x.startswith("* ")] == [
+        "* a",
+        "* b *",
+        "* c",
+        "* d ^3",
+    ]
+    assert [x for x in extras.splitlines() if x.startswith("* ")] == ["* empty:", "* z: a"]
+
+
+def test_an_argument_or_content_is_an_error_and_renders_nothing(tmp_path: Path) -> None:
+    from io import StringIO
+
+    from sphinx.application import Sphinx
+    from sphinx.util.docutils import docutils_namespace
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\ndependencies = ["x"]\n', encoding="utf-8"
+    )
+    (docs / "conf.py").write_text('extensions = ["pyproject2sphinx"]\n', encoding="utf-8")
+    (docs / "index.rst").write_text("Page\n====\n\n.. Dependencies:: arg\n", encoding="utf-8")
+    warnings = StringIO()
+    with docutils_namespace():
+        Sphinx(
+            docs,
+            docs,
+            tmp_path / "out",
+            tmp_path / "dt",
+            "text",
+            status=None,
+            warning=warnings,
+        ).build()
+
+    assert "no content permitted" in warnings.getvalue()
+    assert "x" not in (tmp_path / "out" / "index.txt").read_text(encoding="utf-8")
