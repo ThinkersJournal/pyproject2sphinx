@@ -33,10 +33,14 @@ In a page:
 
    .. ExtraDependencies::
 
+   .. ProjectMetadata::
+
 ``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
 only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
 in the Sphinx source directory or above it. The search stops at that file, whatever it holds: if it has neither table, nothing renders and no farther file is tried (the search has already ended).
+
+``ProjectMetadata`` lists, one bullet each and in this order, ``name: ``, ``version: ``, ``description: ``, ``authors: `` (names only, comma separated, never the email addresses) and then one ``label: url`` bullet per URL. A field the file does not give is left out. The ``[project]`` table is used if the file has one, whole, and Poetry's ``[tool.poetry]`` only otherwise; for Poetry the URLs are ``[tool.poetry.urls]`` followed by ``homepage``, ``repository`` and ``documentation``.
 
 Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
 flat list of every package in any extra, without repeats (the same text twice; the first keeps its place), and ``ExtraDependencies`` groups the

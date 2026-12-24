@@ -1,6 +1,6 @@
 # Roadmap
 
-1. Show project metadata other than dependencies (name, version, authors, links).
+1. Done (branch `features`): a `ProjectMetadata` directive lists name, version, description, authors (names only) and URLs. Additive.
 2. Read Poetry dependency groups.
 3. Give the command something to do, or remove it.
 4. A fresh reader given only the README uses the extension with no guesses; fix what they guess.
