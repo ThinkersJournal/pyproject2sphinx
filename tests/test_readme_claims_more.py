@@ -1,0 +1,74 @@
+"""README claims that no other test held."""
+
+from pathlib import Path
+
+import pytest
+
+from .test_directives import build
+
+
+def test_the_search_stops_at_the_nearest_file_whatever_it_holds(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "pyproject.toml").write_text("[tool.other]\nx = 1\n", encoding="utf-8")
+
+    text = build(tmp_path, '[project]\ndependencies = ["far"]\n', "Dependencies")
+
+    assert "far" not in text
+
+
+def test_optional_dependencies_list_a_package_once(tmp_path: Path) -> None:
+    pyproject = """
+[project.optional-dependencies]
+a = ["rich", "httpx"]
+b = ["rich"]
+"""
+    text = build(tmp_path, pyproject, "OptionalDependencies")
+
+    assert text.count("rich") == 1
+    assert text.count("httpx") == 1
+
+
+def test_project_tables_win_over_poetry_when_present(tmp_path: Path) -> None:
+    pyproject = """
+[project]
+dependencies = ["from-project"]
+[project.optional-dependencies]
+extra = ["opt-project"]
+[tool.poetry.dependencies]
+from-poetry = "^1"
+opt-poetry = {version = "^1", optional = true}
+"""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    deps = build(tmp_path / "a", pyproject, "Dependencies")
+    optional = build(tmp_path / "b", pyproject, "OptionalDependencies")
+
+    assert "from-project" in deps and "from-poetry" not in deps
+    assert "opt-project" in optional and "opt-poetry" not in optional
+
+
+def test_dependency_groups_are_not_read(tmp_path: Path) -> None:
+    pyproject = """
+[project]
+dependencies = ["real"]
+[dependency-groups]
+dev = ["group-pkg"]
+[tool.poetry.group.dev.dependencies]
+poetry-group-pkg = "^1"
+"""
+    for directive in ("Dependencies", "OptionalDependencies", "ExtraDependencies"):
+        (tmp_path / directive).mkdir()
+        text = build(tmp_path / directive, pyproject, directive)
+        assert "group-pkg" not in text
+
+
+@pytest.mark.parametrize(
+    "directive", ["Dependencies", "OptionalDependencies", "ExtraDependencies"]
+)
+def test_a_directive_with_nothing_to_list_renders_nothing(
+    tmp_path: Path, directive: str
+) -> None:
+    text = build(tmp_path, "[project]\nname = 'x'\n", directive)
+
+    assert text.split() == ["Page", "****"]
