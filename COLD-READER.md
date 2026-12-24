@@ -9,3 +9,7 @@ Fixed in README, each pinned by a test in `tests/test_readme_claims_more.py` (gu
 
 Left, with reasons: Poetry dict-style git/path dependencies show name plus `version` only (8, shown as the code does; not worth a sentence); MyST (24) and non-HTML builders (25) untested here; `parallel_read_safe` (27) is declared True in `setup`; pinning a commit (28) is the reader's own advice.
 Not run: a second README trial on the text edited after this one (untrialled).
+
+## Narrow check on the edited text (Haiku, edited sentences only; not a README trial)
+Found and fixed: eepy: list-of-mapping containment wording (now: mappings by containment, list items by equality; test), "give an end or a duration" vs "end wins" (comment amended), remove_from_iterable bullet (rewritten), naive datetimes (now stated; test). Left: "interval" unit (seconds, stated in the usage block). p2s: Poetry `optional = true` vs project tables (now scoped to files without `[project.optional-dependencies]`), "present" (now: the key is there, even empty; test), repeats (exact text, first keeps place; test), "markers" (now environment markers).
+The sentences edited after this check are untrialled.

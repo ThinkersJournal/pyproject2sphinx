@@ -150,3 +150,23 @@ def test_a_missing_file_logs_an_error_and_renders_nothing(tmp_path: Path) -> Non
 def test_a_file_that_is_not_toml_stops_the_build(tmp_path: Path) -> None:
     with pytest.raises(tomllib.TOMLDecodeError):
         build(tmp_path, "[project\n", "Dependencies")
+
+
+def test_an_empty_project_table_still_wins_and_repeats_are_exact_text(tmp_path: Path) -> None:
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    empty = """
+[project.optional-dependencies]
+[tool.poetry.extras]
+cli = ["rich"]
+"""
+    extras = build(tmp_path / "a", empty, "ExtraDependencies")
+    assert "rich" not in extras
+
+    repeats = """
+[project.optional-dependencies]
+a = ["Rich", "rich", "rich"]
+b = ["Rich"]
+"""
+    lines = build(tmp_path / "b", repeats, "OptionalDependencies").splitlines()
+    assert [line for line in lines if line.startswith("* ")] == ["* Rich", "* rich"]

@@ -39,16 +39,16 @@ table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pypro
 in the Sphinx source directory or above it. The search stops at that file, whatever it holds.
 
 Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
-flat list of every package in any extra, without repeats, and ``ExtraDependencies`` groups the
-same packages by extra. In Poetry, ``OptionalDependencies`` lists the entries marked
-``optional = true``. Where a file has both tables, ``project.dependencies`` and
-``project.optional-dependencies`` each win over their Poetry counterpart when present.
+flat list of every package in any extra, without repeats (the same text twice; the first keeps its place), and ``ExtraDependencies`` groups the
+same packages by extra. In a file with no ``[project.optional-dependencies]``, ``OptionalDependencies`` lists Poetry's
+entries marked ``optional = true``. Where a file has both tables, ``project.dependencies`` and
+``project.optional-dependencies`` each win over their Poetry counterpart when the key is there, even if it is empty.
 Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
 nothing to list renders nothing.
 
-Each package is one bullet, in file order, written as it appears in the file (markers and
+Each package is one bullet, in file order, written as it appears in the file (environment markers and
 case kept). Poetry entries read ``name constraint``; Poetry's ``python`` entry is skipped, and
-an entry marked ``optional = true`` is in ``OptionalDependencies`` and not in ``Dependencies``.
+an entry marked ``optional = true`` is left out of ``Dependencies``.
 ``ExtraDependencies`` is one bullet per extra, ``name: package, package``, from
 ``[project.optional-dependencies]`` or else Poetry's ``[tool.poetry.extras]``. The directive
 names ignore case, and take no arguments. If no ``pyproject.toml`` is found the build logs an
