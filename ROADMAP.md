@@ -6,5 +6,5 @@
 4. A fresh reader given only the README uses the extension with no guesses; fix what they guess.
 5. Keep dependencies at their latest versions and the newest Python in CI.
 6. Sweep open issues and PRs weekly until each has a disposition.
-7. Mutation test the package and record the tool and baseline. Baseline 2026-12-24: cosmic-ray 8.9.0 on `src/pyproject2sphinx`, 45 of 53 mutants killed (equivalent mutants not removed).
+7. Mutation test the package and record the tool and baseline. Baseline 2026-12-24: cosmic-ray 8.9.0 on `src/pyproject2sphinx`, 45 of 53 mutants killed (equivalent mutants not removed). Round 1 (e3221f0): 49 of 53 killed, 4 survived, all equivalent (reasoned, not proven): `_is_optional` returns a bool, so `is` and `==` agree (line 40 of `pyproject2sphinx.py`); the three changed `__name__ == "__main__"` comparisons agree for the names Python gives this module.
 8. Publish to PyPI.
