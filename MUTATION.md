@@ -1,6 +1,6 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0 on `src/pyproject2sphinx`, round 1 (e3221f0): 49 of 53 killed, 4 survived, all equivalent (reasoned, not proven).
+Tool: cosmic-ray 8.9.0 on `src/pyproject2sphinx`, **full run** at `35d2590` (`src` unchanged at the final head; later commits are README, tests, docs), Python 3.13.15, per-mutant limit 60 s, baseline `pytest` passed first (26 tests): **53 listed, 49 killed, 4 survived, 0 timeouts, 0 without a test run**; all four equivalent (reasoned, not proven). The scratch rerun on Python 3.14.7 at `139016f` (27 tests) gave the same 53 / 49 / 4, 0 timeouts; its survivors, by file and line: `__main__.py` 11 (`==` to `is`, `<=`, `<`) and `pyproject2sphinx.py` 40 (`is` to `==`).
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
