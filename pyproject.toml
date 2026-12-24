@@ -8,13 +8,9 @@ license = "MIT"
 license-files = ["LICENSE.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
 dependencies = [
-    "click>=8.5.1",
     "docutils>=0.23.1",
     "sphinx>=9.2.0",
 ]
-
-[project.scripts]
-pyproject2sphinx = "pyproject2sphinx.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/ThinkersJournal/pyproject2sphinx"
@@ -33,7 +29,6 @@ dev = [
     "types-docutils>=0.23.2.20261219",
 ]
 docs = [
-    "sphinx-click>=6.3.0",
     "sphinx-rtd-theme>=3.1.1",
 ]
 

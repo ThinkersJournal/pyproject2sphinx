@@ -70,8 +70,6 @@ as the name alone. Poetry's extras list package names, shown as written. An extr
 packages shows as ``name:``. Giving a directive an argument or content is a docutils error
 (it fails a ``-W`` build) and renders nothing.
 
-The ``pyproject2sphinx`` command does nothing yet.
-
 .. github-only
 
 Development
