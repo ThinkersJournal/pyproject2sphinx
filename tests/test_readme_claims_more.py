@@ -225,3 +225,16 @@ def test_an_argument_or_content_is_an_error_and_renders_nothing(tmp_path: Path) 
 
     assert "no content permitted" in warnings.getvalue()
     assert "x" not in (tmp_path / "out" / "index.txt").read_text(encoding="utf-8")
+
+
+def test_dynamic_dependencies_fall_back_to_poetry_or_render_nothing(tmp_path: Path) -> None:
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    dynamic = '[project]\ndynamic = ["dependencies"]\n'
+    nothing = build(tmp_path / "a", dynamic, "Dependencies")
+    poetry = build(
+        tmp_path / "b", dynamic + '[tool.poetry.dependencies]\nrich = "^13"\n', "Dependencies"
+    )
+
+    assert nothing.split() == ["Page", "****"]
+    assert "* rich ^13" in poetry
