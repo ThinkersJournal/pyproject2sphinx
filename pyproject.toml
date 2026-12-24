@@ -16,9 +16,9 @@ dependencies = [
 pyproject2sphinx = "pyproject2sphinx.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/ciresnave/pyproject2sphinx"
-Source = "https://github.com/ciresnave/pyproject2sphinx"
-Issues = "https://github.com/ciresnave/pyproject2sphinx/issues"
+Homepage = "https://github.com/ThinkersJournal/pyproject2sphinx"
+Source = "https://github.com/ThinkersJournal/pyproject2sphinx"
+Issues = "https://github.com/ThinkersJournal/pyproject2sphinx/issues"
 
 [build-system]
 requires = ["hatchling>=1.33.0"]

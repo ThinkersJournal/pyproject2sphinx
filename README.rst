@@ -8,7 +8,7 @@ Install
 -------
 
 Python 3.13 or newer and Sphinx 9.2.0 or newer. From a clone of
-https://github.com/ciresnave/pyproject2sphinx, into the environment that builds your docs:
+https://github.com/ThinkersJournal/pyproject2sphinx, into the environment that builds your docs:
 
 .. code:: console
 
