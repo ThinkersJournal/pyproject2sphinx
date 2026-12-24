@@ -15,7 +15,7 @@ Checked 2026-12-24 against this branch. Test names are in `tests/`.
 | Dependency groups are not read | `test_dependency_groups_are_not_read` |
 | A directive with nothing to list renders nothing | `test_a_directive_with_nothing_to_list_renders_nothing` |
 | The `pyproject2sphinx` command does nothing yet | `test_main_succeeds` |
-| Python 3.13+ and Sphinx 9.2.0+ | `requires-python` and the `sphinx>=9.2.0` pin in `pyproject.toml` (read; the version floor itself is **untested**) |
+| Python 3.13+ and Sphinx 9.2.0+ | `test_the_readme_floor_matches_the_declared_requirements` (reads the README sentence and the Development line against `requires-python` and the `sphinx` pin; fails when either README number is changed, checked by hand) |
 | Install with `pip install .`; dev commands | not tested (commands, not behaviour) |
 
-Untested: 1 (the version floor). Not tested: 1.
+Untested: 0. Not tested: 1 (the install and development commands).

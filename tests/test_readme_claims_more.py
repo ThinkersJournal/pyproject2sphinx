@@ -1,5 +1,7 @@
 """README claims that no other test held."""
 
+import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -72,3 +74,20 @@ def test_a_directive_with_nothing_to_list_renders_nothing(
     text = build(tmp_path, "[project]\nname = 'x'\n", directive)
 
     assert text.split() == ["Page", "****"]
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_the_readme_floor_matches_the_declared_requirements() -> None:
+    """The README says which Python and Sphinx it needs; pyproject.toml must agree."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    readme = (ROOT / "README.rst").read_text(encoding="utf-8")
+
+    claimed = re.search(
+        r"Python (\d+\.\d+) or newer and Sphinx (\d+(?:\.\d+)*) or newer", readme
+    )
+    assert claimed, "the README no longer states the floor in that sentence"
+    assert project["requires-python"] == f">={claimed[1]}"
+    assert f"sphinx>={claimed[2]}" in project["dependencies"]
+    assert f"Python {claimed[1]} or newer and `uv" in readme  # the Development section
