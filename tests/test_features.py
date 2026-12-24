@@ -144,3 +144,12 @@ def test_the_other_directives_still_ignore_groups(tmp_path: Path) -> None:
     for directive in ("Dependencies", "OptionalDependencies", "ExtraDependencies"):
         (tmp_path / directive).mkdir()
         assert "pytest" not in build(tmp_path / directive, GROUPS, directive)
+
+
+def test_a_project_table_equal_to_the_poetry_table_is_still_the_project_table(
+    tmp_path: Path,
+) -> None:
+    both = 'name = "same"\nhomepage = "https://h.example.com"\n'
+    pyproject = f"[project]\n{both}[tool.poetry]\n{both}"
+
+    assert _lines(build(tmp_path, pyproject, "ProjectMetadata")) == ["name: same"]

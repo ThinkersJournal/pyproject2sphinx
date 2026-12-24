@@ -11,4 +11,15 @@ Tool: cosmic-ray 8.9.0 on `src/pyproject2sphinx`, **full run** at `35d2590` (`sr
 | needs-a-slow-test | 0 | | |
 | needs-network | 0 | | |
 
-Counts at `35d2590` (the `src` line `return bool(spec) and all(` in `_is_optional` was added after this run, in the review-fix commit, and is not re-mutated; its new test was red by hand) (Python 3.13.15) and `139016f` (Python 3.14.7); later commits to `ab7f2da` change only `MUTATION.md` / `ROADMAP.md`. `src` is unchanged from `35d2590` to the head. The tests added between `35d2590` and `139016f` (+1 test, 27 in all) ran in the 3.14.7 rerun; the 26-test 3.13.15 run was at `35d2590`.
+Counts at `35d2590` (Python 3.13.15) and `139016f` (Python 3.14.7); later commits to `ab7f2da` change only `MUTATION.md` / `ROADMAP.md`. `src` is unchanged from `35d2590` to the head. The tests added between `35d2590` and `139016f` (+1 test, 27 in all) ran in the 3.14.7 rerun; the 26-test 3.13.15 run was at `35d2590`.
+
+## Features branch (cosmic-ray 8.9.0, Python 3.14.7, baseline 42 passed)
+
+Full run on `src/pyproject2sphinx` at `0776d60`: **57 listed, 55 killed, 2 survived, 0 timeouts.**
+
+| Class | Count | Mutants | Reason |
+|---|---|---|---|
+| equivalent | 1 | `is optional` to `== optional` (`pyproject2sphinx.py` line 41) | Both sides are `bool`; same result (reasoned, not proven) |
+| real gap, then tested | 1 | `if table is poetry` to `==` (`pyproject2sphinx.py` line 97) | A `[project]` table equal to `[tool.poetry]` would be read as Poetry. Test `test_a_project_table_equal_to_the_poetry_table_is_still_the_project_table` added after the run, red by hand on that break; **the run was not repeated**, so the totals above are for `0776d60` |
+
+The earlier counts in this file (53 listed at `35d2590`) are for the floor branch.
