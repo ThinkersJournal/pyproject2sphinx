@@ -48,7 +48,8 @@ nothing to list renders nothing.
 
 Each package is one bullet, in file order, written as it appears in the file (environment markers and
 case kept). Poetry entries read ``name constraint``; Poetry's ``python`` entry is skipped, and
-an entry marked ``optional = true`` is left out of ``Dependencies``.
+an entry marked ``optional = true`` is left out of ``Dependencies``. A list of alternative
+constraints is optional only when every one is marked, so a mixed list stays in ``Dependencies``.
 ``ExtraDependencies`` is one bullet per extra, ``name: package, package``, from
 ``[project.optional-dependencies]`` or else Poetry's ``[tool.poetry.extras]``. The directive
 names ignore case, and take no arguments. If no ``pyproject.toml`` is found the build logs an

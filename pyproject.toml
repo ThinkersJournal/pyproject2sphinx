@@ -1,6 +1,6 @@
 [project]
 name = "pyproject2sphinx"
-version = "0.1.1"
+version = "0.1.0"
 description = "Sphinx directives that list the dependencies in pyproject.toml"
 readme = "README.rst"
 requires-python = ">=3.13"
@@ -9,6 +9,7 @@ license-files = ["LICENSE.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
 dependencies = [
     "click>=8.5.1",
+    "docutils>=0.23.1",
     "sphinx>=9.2.0",
 ]
 

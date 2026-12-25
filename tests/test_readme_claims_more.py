@@ -238,3 +238,91 @@ def test_dynamic_dependencies_fall_back_to_poetry_or_render_nothing(tmp_path: Pa
 
     assert nothing.split() == ["Page", "****"]
     assert "* rich ^13" in poetry
+
+
+def test_a_mixed_or_empty_list_of_poetry_constraints_is_required(tmp_path: Path) -> None:
+    pyproject = """
+[tool.poetry.dependencies]
+both = [{version = "^1", optional = true}, {version = "^2", optional = true}]
+mixed = [{version = "^1", optional = true}, {version = "^2"}]
+empty = []
+"""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    deps = build(tmp_path / "a", pyproject, "Dependencies")
+    optional = build(tmp_path / "b", pyproject, "OptionalDependencies")
+
+    assert "both" not in deps and "both" in optional
+    assert "mixed" in deps and "mixed" not in optional
+    assert "empty" in deps and "empty" not in optional
+
+
+def test_the_package_asks_for_the_fixed_docutils() -> None:
+    project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    assert "docutils>=0.23.1" in [dep.replace(" ", "") for dep in project["dependencies"]]
+
+
+def test_editing_the_file_rebuilds_the_pages_that_use_it(tmp_path: Path) -> None:
+    import os
+    from io import StringIO
+
+    from sphinx.application import Sphinx
+    from sphinx.util.docutils import docutils_namespace
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text('[project]\ndependencies = ["first"]\n', encoding="utf-8")
+    (docs / "conf.py").write_text('extensions = ["pyproject2sphinx"]\n', encoding="utf-8")
+    (docs / "index.rst").write_text("Page\n====\n\n.. Dependencies::\n", encoding="utf-8")
+
+    def run() -> str:
+        with docutils_namespace():
+            Sphinx(
+                docs,
+                docs,
+                tmp_path / "out",
+                tmp_path / "dt",
+                "text",
+                status=None,
+                warning=StringIO(),
+            ).build()
+        return (tmp_path / "out" / "index.txt").read_text(encoding="utf-8")
+
+    assert "first" in run()
+    pyproject.write_text('[project]\ndependencies = ["second"]\n', encoding="utf-8")
+    os.utime(pyproject, (pyproject.stat().st_atime + 10, pyproject.stat().st_mtime + 10))
+    again = run()
+    assert "second" in again and "first" not in again
+
+
+def test_content_given_to_a_directive_is_an_error_and_renders_nothing(tmp_path: Path) -> None:
+    from io import StringIO
+
+    from sphinx.application import Sphinx
+    from sphinx.util.docutils import docutils_namespace
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\ndependencies = ["x"]\n', encoding="utf-8"
+    )
+    (docs / "conf.py").write_text('extensions = ["pyproject2sphinx"]\n', encoding="utf-8")
+    (docs / "index.rst").write_text(
+        "Page\n====\n\n.. Dependencies::\n\n   some content\n", encoding="utf-8"
+    )
+    warnings = StringIO()
+    with docutils_namespace():
+        Sphinx(
+            docs,
+            docs,
+            tmp_path / "out",
+            tmp_path / "dt",
+            "text",
+            status=None,
+            warning=warnings,
+        ).build()
+
+    assert "no content permitted" in warnings.getvalue()
+    assert "x" not in (tmp_path / "out" / "index.txt").read_text(encoding="utf-8")
