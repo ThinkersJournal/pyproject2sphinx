@@ -23,3 +23,7 @@ Full run on `src/pyproject2sphinx` at `0776d60`: **57 listed, 55 killed, 2 survi
 | real gap, then tested | 1 | `if table is poetry` to `==` (`pyproject2sphinx.py` line 97) | A `[project]` table equal to `[tool.poetry]` would be read as Poetry. Test `test_a_project_table_equal_to_the_poetry_table_is_still_the_project_table` added after the run, red by hand on that break; **the run was not repeated**, so the totals above are for `0776d60` |
 
 Counts at `0776d60`; later commit `c1883c0` adds one test (`tests/test_features.py`, 9 insertions) and this file. Line 97 is closed by a test seen red by hand on that break, **not re-mutated**; `is optional` is reasoned equivalent, not proven. The earlier counts in this file (53 listed at `35d2590`) are for the floor branch.
+
+## Rerun at the pushed head `feb1028` (2026-12-25)
+
+cosmic-ray 8.9.0 on `src/pyproject2sphinx`, Python 3.14.7, baseline 43 passed first: **57 listed, 56 killed, 1 survived, 0 timeouts.** The one survivor is `is optional` to `== optional` (`pyproject2sphinx.py` line 41), reasoned equivalent, not proven. The line 97 mutant (`table is poetry` to `==`), which survived at `0776d60`, is now killed: closed by re-mutation, no longer only by hand.
