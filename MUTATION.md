@@ -27,3 +27,7 @@ Counts at `0776d60`; later commit `c1883c0` adds one test (`tests/test_features.
 ## Rerun at the pushed head `feb1028` (2026-12-25)
 
 cosmic-ray 8.9.0 on `src/pyproject2sphinx`, Python 3.14.7, baseline 43 passed first: **57 listed, 56 killed, 1 survived, 0 timeouts.** The one survivor is `is optional` to `== optional` (`pyproject2sphinx.py` line 41), reasoned equivalent, not proven. The line 97 mutant (`table is poetry` to `==`), which survived at `0776d60`, is now killed: closed by re-mutation, no longer only by hand.
+
+## Rebase note (2026-12-26)
+
+The SHAs above are from before this branch was rebased onto main (\`c40889f\`, the merged floor-313); they no longer exist on the branch. The counts at \`feb1028\` (3.14.7: 57 listed, 56 killed, 1 survived, 0 timeouts) cover \`src/pyproject2sphinx\` **except one line**: the rebase brought in the floor's change to \`_is_optional\` (\`return bool(spec) and all(...)\`; \`git diff 1f6ef20 06be5d0 -- src\` is that one line). It was seen red by hand on the floor (\`bool(spec) and\` removed) but this file's run was **not repeated** on it. Later commits: the floor's tests (88 lines in \`tests/\`), \`CLAIMS.md\` and docs.
