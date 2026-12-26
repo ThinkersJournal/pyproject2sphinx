@@ -1,0 +1,27 @@
+# Cold-reader trial (README only), 2026-12-24
+
+Reader: fresh Sonnet subagent, README pasted, no tools. (An earlier Haiku reading of the same text is **not** a cold trial; its guesses were a subset.) 28 guesses, 5 tensions.
+
+Fixed in README, each pinned by a test in `tests/test_readme_claims_more.py` (guesses 3,4,5,6,7,12,14,19,20,22):
+- output is one bullet per package, file order, as written (markers, case kept); Poetry entries `name constraint`, `python` skipped, `optional = true` only in OptionalDependencies; ExtraDependencies one bullet per extra, from `[project.optional-dependencies]` else `[tool.poetry.extras]`.
+- directive names ignore case, take no arguments (1,2); editing the file triggers a rebuild (12, `note_dependency`).
+- no file: error logged, nothing rendered (22); invalid TOML: `TOMLDecodeError` stops the build.
+
+Left, with reasons: Poetry dict-style git/path dependencies show name plus `version` only (8, shown as the code does; not worth a sentence); MyST (24) and non-HTML builders (25) untested here; `parallel_read_safe` (27) is declared True in `setup`; pinning a commit (28) is the reader's own advice.
+Not run: a second README trial on the text edited after this one (untrialled).
+
+## Narrow check on the edited text (Haiku, edited sentences only; not a README trial)
+Found and fixed: eepy: list-of-mapping containment wording (now: mappings by containment, list items by equality; test), "give an end or a duration" vs "end wins" (comment amended), remove_from_iterable bullet (rewritten), naive datetimes (now stated; test). Left: "interval" unit (seconds, stated in the usage block). p2s: Poetry `optional = true` vs project tables (now scoped to files without `[project.optional-dependencies]`), "present" (now: the key is there, even empty; test), repeats (exact text, first keeps place; test), "markers" (now environment markers).
+The sentences edited after this check are untrialled.
+
+## Round 2 (fresh Sonnet, README only, 2026-12-24)
+Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers, and behaviour not worth a sentence (thread-safety of `Publisher`, builders other than text/HTML). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.
+
+## Round 3 (fresh Sonnet, README-only file, 2026-12-24; the reader opened a README-only copy with Read, not pasted text)
+Again ~22-25 guesses each (the reader fills its cap). Fixed: contradictions the reader named (pypilib `summary()` wording; eepythontools exception bullet and TimeOut `TypeError` points; p2s "stops at that file" and `dynamic`); eeclouds passed-file name, order, empty file, safe YAML, Windows without `LOCALAPPDATA`; rush redirects. Left: guesses the README already answers, vendor-side questions (rush), and unimplemented commands (eeclouds). Not converged to "none": the cap of 25 means a reader never reports none while any marginal guess exists. The text edited after round 3 is untrialled.
+
+## Stop rule and round counts (agreed with pm-ants 2026-12-24)
+Stop when a round yields 0 new hard contradictions and every remaining guess is README-answered, vendor-side or unimplemented. Guesses per round (cap 25 per reader, round 1 reader capped differently): round 1 = 28, round 2 = 28, round 3 = 25. Text edited after round 3 gets a narrow Haiku check (labelled narrow), not a round 4.
+
+## Narrow check after round 3 (Haiku, edited sentences only; not a README round)
+Found and fixed in the README: ambiguous wording only (rush "your key" and how `retries` counts tries; eeclouds a null-only file (now stated, test added, RED on a hand break) and "any other system"; eepythontools naive-input failure points and the nesting-depth wording; pypilib which methods are excluded; p2s "that file" and Poetry's table named). The sentences changed by these fixes are untrialled.

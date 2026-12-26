@@ -4,6 +4,16 @@ pyproject2sphinx
 A Sphinx extension that lists the dependencies in ``pyproject.toml``. Work in progress: it
 is not published to PyPI and its interface can change.
 
+Install
+-------
+
+Python 3.13 or newer and Sphinx 9.2.0 or newer. From a clone of
+https://github.com/ThinkersJournal/pyproject2sphinx, into the environment that builds your docs:
+
+.. code:: console
+
+   $ pip install .
+
 Usage
 -----
 
@@ -26,7 +36,31 @@ In a page:
 ``Dependencies`` lists what is always installed, ``OptionalDependencies`` what is installed
 only on request, and ``ExtraDependencies`` each extra with its packages. The ``[project]``
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
-in the Sphinx source directory or above it.
+in the Sphinx source directory or above it. The search stops at that file, whatever it holds: if it has neither table, nothing renders and no farther file is tried (the search has already ended).
+
+Extras are the only optional dependencies in ``[project]``, so ``OptionalDependencies`` is the
+flat list of every package in any extra, without repeats (the same text twice; the first keeps its place), and ``ExtraDependencies`` groups the
+same packages by extra. In a file with no ``[project.optional-dependencies]``, ``OptionalDependencies`` lists Poetry's
+entries marked ``optional = true``. Where a file has both tables, ``project.dependencies`` and
+``project.optional-dependencies`` each win over their Poetry counterpart when the key is there, even if it is empty.
+A ``[project]`` that gives its dependencies as ``dynamic`` has no ``dependencies`` key, so Poetry's ``[tool.poetry.dependencies]`` are used, or nothing renders. Dependency groups (``[dependency-groups]`` and Poetry's groups) are not read. A directive with
+nothing to list renders nothing.
+
+Each package is one bullet, in file order, written as it appears in the file (environment markers and
+case kept). Poetry entries read ``name constraint``; Poetry's ``python`` entry is skipped, and
+an entry marked ``optional = true`` is left out of ``Dependencies``. A list of alternative
+constraints is optional only when every one is marked, so a mixed list stays in ``Dependencies``.
+``ExtraDependencies`` is one bullet per extra, ``name: package, package``, from
+``[project.optional-dependencies]`` or else Poetry's ``[tool.poetry.extras]``. The directive
+names ignore case, and take no arguments. If no ``pyproject.toml`` is found the build logs an
+error and the directive renders nothing; a file that is not valid TOML stops the build with
+``tomllib.TOMLDecodeError``. Editing the file triggers a rebuild of the pages that use it.
+
+In Poetry, a table with a ``version`` shows as ``name version`` (its ``extras`` and markers are
+dropped), ``"*"`` as ``name *``, and a git or path table or a list of alternative constraints
+as the name alone. Poetry's extras list package names, shown as written. An extra with no
+packages shows as ``name:``. Giving a directive an argument or content is a docutils error
+(it fails a ``-W`` build) and renders nothing.
 
 The ``pyproject2sphinx`` command does nothing yet.
 
@@ -35,7 +69,7 @@ The ``pyproject2sphinx`` command does nothing yet.
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 

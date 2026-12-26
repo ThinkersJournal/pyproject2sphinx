@@ -27,6 +27,8 @@ def _poetry_entry(name: str, spec: Any) -> str:
 
 
 def _is_optional(spec: Any) -> bool:
+    if isinstance(spec, list):
+        return bool(spec) and all(_is_optional(constraint) for constraint in spec)
     return isinstance(spec, dict) and bool(spec.get("optional"))
 
 
