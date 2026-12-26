@@ -1,6 +1,6 @@
 # README claims and the tests that hold them
 
-Checked 2026-12-24 against this branch. Test names are in `tests/`.
+Checked 2026-12-24 against this branch; rows for the feature head added 2026-12-26 (not rebased onto `floor-313` yet; hand breaks in `.lane-state/pytools-breaks/hb-p2s*.py`). Test names are in `tests/`.
 
 | README claim | Test |
 | --- | --- |
@@ -14,7 +14,12 @@ Checked 2026-12-24 against this branch. Test names are in `tests/`.
 | `project.*` wins over Poetry when present | `test_project_tables_win_over_poetry_when_present` |
 | Dependency groups are not read | `test_dependency_groups_are_not_read` |
 | A directive with nothing to list renders nothing | `test_a_directive_with_nothing_to_list_renders_nothing` |
-| The `pyproject2sphinx` command does nothing yet | `test_main_succeeds` |
+| There is no `pyproject2sphinx` command (removed; the README no longer mentions one) | `test_there_is_no_command_module`, `test_the_package_declares_no_console_script_and_no_click_dependency`, `test_the_readme_no_longer_mentions_a_command` |
+| `ProjectMetadata` lists name, version, description, authors (names only), then one `label: url` bullet per URL, in that order; absent fields are left out | `test_project_metadata_lists_name_version_description_authors_and_urls`, `test_project_metadata_reads_poetry_without_the_email_addresses`, `test_project_metadata_skips_what_the_file_does_not_give` |
+| `[project]` is used whole if present, Poetry only otherwise | `test_project_table_wins_over_poetry_as_a_whole`, `test_a_project_table_equal_to_the_poetry_table_is_still_the_project_table` |
+| `ProjectMetadata` with neither table renders nothing | `test_project_metadata_with_neither_table_renders_nothing` |
+| `GroupDependencies` is one bullet per group, from `[dependency-groups]` (include tables skipped) or else Poetry groups; `[dependency-groups]` wins when both exist | `test_group_dependencies_list_each_poetry_group`, `test_group_dependencies_read_pep_735_groups_when_poetry_has_none`, `test_group_dependencies_prefer_dependency_groups_when_both_exist`, `test_group_dependencies_skip_include_group_tables` |
+| `GroupDependencies` with no groups renders nothing; the other directives ignore groups | `test_group_dependencies_with_no_groups_render_nothing`, `test_the_other_directives_still_ignore_groups` |
 | Python 3.13+ and Sphinx 9.2.0+ | `test_the_readme_floor_matches_the_declared_requirements` (reads the README sentence and the Development line against `requires-python` and the `sphinx` pin; fails when either README number is changed, checked by hand) |
 | Install with `pip install .`; dev commands | not tested (commands, not behaviour) |
 
