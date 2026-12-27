@@ -40,3 +40,12 @@ Total 58. A file with 0 has no mutation site (only imports, docstrings, `pass`, 
 | --- | --- |
 | `src/pyproject2sphinx/__init__.py` | 0 |
 | `src/pyproject2sphinx/pyproject2sphinx.py` | 58 |
+
+### The files with 0 mutants, with a control in the same command (2026-12-27 06:57Z)
+
+`cosmic-ray init` on `src/pyproject2sphinx` (timeout 60, `pytest -x -q`), then the count of `mutation_specs` rows per module path; the control module lists more than 0 in the same query. The earlier runs' own result databases were not kept, so this reads the listing, not those runs' reports.
+
+```
+(src/pyproject2sphinx/__init__.py, 0)
+control: (src/pyproject2sphinx/pyproject2sphinx.py, 58)
+```
