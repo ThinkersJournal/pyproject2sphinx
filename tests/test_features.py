@@ -177,3 +177,41 @@ def test_a_file_with_only_dependency_groups_renders_groups_and_nothing_else(
     for directive in others:
         (tmp_path / directive).mkdir()
         assert _lines(build(tmp_path / directive, pyproject, directive)) == []
+
+
+def test_a_bare_email_address_is_not_shown_as_an_author_name(tmp_path: Path) -> None:
+    pyproject = (
+        "[project]\n"
+        'name = "demo"\n'
+        "authors = [\n"
+        '  "a@b.com",\n'
+        '  "Ann <ann@b.com>",\n'
+        '  {name = "c@d.org"},\n'
+        '  {name = "Eve", email = "e@f.org"},\n'
+        '  "Bo @ home",\n'
+        "]\n"
+    )
+    text = build(tmp_path, pyproject, "ProjectMetadata")
+
+    assert "authors: Ann, Eve, Bo @ home" in _lines(text)
+    assert "@b.com" not in text and "@d.org" not in text and "@f.org" not in text
+
+
+def test_setup_registers_five_directives_and_reports_the_installed_version() -> None:
+    from importlib.metadata import version
+    from unittest.mock import MagicMock
+
+    from pyproject2sphinx.pyproject2sphinx import setup
+
+    app = MagicMock()
+    meta = setup(app)
+
+    assert [call.args[0] for call in app.add_directive.call_args_list] == [
+        "dependencies",
+        "optionaldependencies",
+        "extradependencies",
+        "projectmetadata",
+        "groupdependencies",
+    ]
+    assert meta["version"] == version("pyproject2sphinx")
+    assert meta["parallel_read_safe"] is True and meta["parallel_write_safe"] is True

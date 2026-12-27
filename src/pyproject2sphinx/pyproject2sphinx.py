@@ -68,12 +68,18 @@ def optional_dependencies(data: dict[str, Any]) -> list[str]:
 
 
 def _author_name(author: Any) -> str:
-    """Return the name of a ``[project]`` author table or a Poetry ``Name <email>`` string."""
+    """Return the name of a ``[project]`` author table or a Poetry ``Name <email>`` string.
+
+    A trailing ``<...>`` is dropped, and a name that is only an email address (no spaces, one
+    ``@``-joined word such as ``a@b.com``) counts as no name.
+    """
     if isinstance(author, dict):
         name = author.get("name", "")
     else:
         name = re.sub(r"\s*<[^>]*>\s*$", "", str(author))
-    return name if isinstance(name, str) else ""
+    if not isinstance(name, str) or re.fullmatch(r"\S+@\S+", name):
+        return ""
+    return name
 
 
 def project_metadata(data: dict[str, Any]) -> list[str]:
@@ -126,9 +132,15 @@ class _PyprojectDirective(SphinxDirective):
     """Base class: read ``pyproject.toml`` and render a list from it."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return the bullet texts for the parsed file; each directive overrides this."""
         raise NotImplementedError
 
     def run(self) -> list[nodes.Node]:
+        """Find the first ``pyproject.toml`` from the source directory up and render a list.
+
+        A missing file raises the directive error ``no pyproject.toml in <dir> or above it``; a
+        list with nothing in it renders nothing. The file is registered as a build dependency.
+        """
         source = Path(self.env.srcdir).resolve()
         for directory in (source, *source.parents):
             path = directory / "pyproject.toml"
@@ -145,6 +157,7 @@ class Dependencies(_PyprojectDirective):
     """List the required dependencies."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return ``required_dependencies`` of the file, one bullet each."""
         return required_dependencies(data)
 
 
@@ -152,6 +165,7 @@ class OptionalDependencies(_PyprojectDirective):
     """List the optional dependencies."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return ``optional_dependencies`` of the file, one bullet each."""
         return optional_dependencies(data)
 
 
@@ -159,6 +173,7 @@ class ExtraDependencies(_PyprojectDirective):
     """List each extra with its dependencies."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return one ``extra: package, package`` bullet per extra."""
         return [f"{name}: {', '.join(deps)}" for name, deps in extras(data).items()]
 
 
@@ -166,6 +181,7 @@ class ProjectMetadata(_PyprojectDirective):
     """List the name, version, description, authors and URLs."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return ``project_metadata`` of the file."""
         return project_metadata(data)
 
 
@@ -173,6 +189,7 @@ class GroupDependencies(_PyprojectDirective):
     """List each dependency group with its dependencies."""
 
     def items(self, data: dict[str, Any]) -> list[str]:
+        """Return one ``group: package, package`` bullet per dependency group."""
         return [
             f"{name}: {', '.join(deps)}"
             for name, deps in dependency_groups(data).items()
@@ -180,7 +197,10 @@ class GroupDependencies(_PyprojectDirective):
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
-    """Register the directives with Sphinx."""
+    """Register the directives with Sphinx; return the installed ``pyproject2sphinx`` version.
+
+    The extension metadata also says it is safe for parallel reads and writes.
+    """
     # docutils lowercases the name in the source before looking it up.
     app.add_directive("dependencies", Dependencies)
     app.add_directive("optionaldependencies", OptionalDependencies)
