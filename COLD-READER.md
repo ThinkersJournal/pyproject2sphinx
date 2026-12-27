@@ -39,3 +39,6 @@ Not converged: each round still finds new B gaps and, in two repos, a wrong READ
 
 ### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
 Round 6 (25 guesses; A/B/C/D 20/4/1/0). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. B fixed: search starts at the source directory and walks to the filesystem root, URL values of any type are listed, file order for extras/groups/URLs, only the file read is tracked, no configuration values. Each B/D has a test, red by hand. Round 7 not yet run.
+
+### Round 7 (fresh Sonnet readers on the round-6 README, then a Sonnet code check; not independent), 2026-12-27
+Round 7 (25 guesses; A/B/C/D 12/9/4/0). The B items are not yet fixed: the count of B did not fall, so this is not converged; whether to run another round is for pm-ants. The two passes shared a method (both Sonnet).
