@@ -29,3 +29,6 @@ Found and fixed in the README: ambiguous wording only (rush "your key" and how `
 ## Round 4 (fresh Sonnet, README-only copy, 2026-12-27, at the `features` README)
 Guesses 25 (the reader's cap), each checked against the code by a second Sonnet pass (read-only) and my own reading of the fixes. Kinds: A = README already answers, B = README silent and the code has a definite answer, C = implementation detail or vendor-side, D = README contradicts itself or the code. **A=19 B=3 C=2 D=1.** B left: where `[project]` URLs come from and their labels, a Poetry table with markers but no version, whether a missing file also fails a `-W` build. D fixed: the README said Poetry's `python` entry is skipped, but `GroupDependencies` lists it (README now says every entry is listed; test red by hand). Removed the redundant parenthetical in the search sentence.
 Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged" for the B gaps; no round 5 run. The two passes shared a method (both Sonnet), so agreement between them is not independent evidence.
+
+### After round 4 (2026-12-27)
+B gaps 9, 20, 24 each now have a README sentence and a test red by hand (24: a missing file raises the same docutils error as an argument and fails `-W`; the test pins "fails -W with that message", it was green under a reporter-warning variant). Round 5 not yet run.

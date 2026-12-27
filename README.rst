@@ -42,7 +42,7 @@ only on request, and ``ExtraDependencies`` each extra with its packages. The ``[
 table and Poetry's ``[tool.poetry]`` table are both read, from the first ``pyproject.toml``
 in the Sphinx source directory or above it. The search stops at that file, whatever it holds: if it has neither table, nothing renders and no farther file is tried.
 
-``ProjectMetadata`` lists, one bullet each and in this order, ``name: ``, ``version: ``, ``description: ``, ``authors: `` (names only, comma separated, never the email addresses) and then one ``label: url`` bullet per URL. A field the file does not give is left out. The ``[project]`` table is used if the file has one, whole, and Poetry's ``[tool.poetry]`` only otherwise; for Poetry the URLs are ``[tool.poetry.urls]`` followed by ``homepage``, ``repository`` and ``documentation``.
+``ProjectMetadata`` lists, one bullet each and in this order, ``name: ``, ``version: ``, ``description: ``, ``authors: `` (names only, comma separated, never the email addresses) and then one ``label: url`` bullet per URL. A field the file does not give is left out. The ``[project]`` table is used if the file has one, whole, and Poetry's ``[tool.poetry]`` only otherwise; for ``[project]`` the URLs are the entries of ``[project.urls]``, each labelled with its key as written, and for Poetry they are ``[tool.poetry.urls]`` followed by ``homepage``, ``repository`` and ``documentation``.
 
 ``GroupDependencies`` is one bullet per group, ``name: package, package``, from ``[dependency-groups]`` (entries that are ``{include-group = ...}`` tables are skipped) or, if the file has no ``[dependency-groups]``, from Poetry's ``[tool.poetry.group.<name>.dependencies]`` (written ``name constraint``; every entry is listed, optional ones and a ``python`` entry included). A group with no packages shows as ``name:``.
 
@@ -60,13 +60,12 @@ an entry marked ``optional = true`` is left out of ``Dependencies``. A list of a
 constraints is optional only when every one is marked, so a mixed list stays in ``Dependencies``.
 ``ExtraDependencies`` is one bullet per extra, ``name: package, package``, from
 ``[project.optional-dependencies]`` or else Poetry's ``[tool.poetry.extras]``. The directive
-names ignore case, and take no arguments. If no ``pyproject.toml`` is found the build logs an
-error and the directive renders nothing; a file that is not valid TOML stops the build with
+names ignore case, and take no arguments. If no ``pyproject.toml`` is found the directive raises the same docutils error as an argument does (it fails a ``-W`` build too) and renders nothing; a file that is not valid TOML stops the build with
 ``tomllib.TOMLDecodeError``. Editing the file triggers a rebuild of the pages that use it.
 
 In Poetry, a table with a ``version`` shows as ``name version`` (its ``extras`` and markers are
 dropped), ``"*"`` as ``name *``, and a git or path table or a list of alternative constraints
-as the name alone. Poetry's extras list package names, shown as written. An extra with no
+as the name alone, and so does a table with markers but no ``version``. Poetry's extras list package names, shown as written. An extra with no
 packages shows as ``name:``. Giving a directive an argument or content is a docutils error
 (it fails a ``-W`` build) and renders nothing.
 
