@@ -41,4 +41,7 @@ Not converged: each round still finds new B gaps and, in two repos, a wrong READ
 Round 6 (25 guesses; A/B/C/D 20/4/1/0). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. B fixed: search starts at the source directory and walks to the filesystem root, URL values of any type are listed, file order for extras/groups/URLs, only the file read is tracked, no configuration values. Each B/D has a test, red by hand. Round 7 not yet run.
 
 ### Round 7 (fresh Sonnet readers on the round-6 README, then a Sonnet code check; not independent), 2026-12-27
-Round 7 (25 guesses; A/B/C/D 12/9/4/0). The B items are not yet fixed: the count of B did not fall, so this is not converged; whether to run another round is for pm-ants. The two passes shared a method (both Sonnet).
+Round 7 (25 guesses; A/B/C/D 12/9/4/0). Its B items were triaged afterwards: NEED (an error at the API boundary, a default, a unit, a return shape, a side effect) got a README sentence and a test red by hand; TRIVIA (a docstring or the README already answers it) were reclassified C with the reason. The two passes shared a method (both Sonnet).
+
+### Round 8 (fresh Sonnet readers on the post-round-7 README, then a Sonnet code check; not independent), 2026-12-27
+Round 8 (25 guesses by table row; A/B/C/D 11/6/7/1). The D ("Extras, groups and URLs are listed in file order" is false for Poetry URLs: the `[tool.poetry.urls]` table comes first, then homepage, repository, documentation) is fixed with a test red by hand. Stopped at round 8, not converged; last edits not re-read. Round-8 B items are not fixed.
