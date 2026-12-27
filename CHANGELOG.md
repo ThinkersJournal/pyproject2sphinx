@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (the number is allocated at gate time)
+## 0.3.0 - 2026-12-27 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** the `pyproject2sphinx` command (it did nothing) and the `click` dependency are removed.
 - New `GroupDependencies` directive: each dependency group with its packages.
