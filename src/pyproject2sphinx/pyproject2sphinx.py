@@ -4,6 +4,7 @@ Both the ``[project]`` table and Poetry's ``[tool.poetry]`` table are read. The 
 first ``pyproject.toml`` found in the Sphinx source directory or above it.
 """
 
+import re
 import tomllib
 from importlib.metadata import version
 from pathlib import Path
@@ -66,6 +67,61 @@ def optional_dependencies(data: dict[str, Any]) -> list[str]:
     return _poetry_dependencies(data, optional=True)
 
 
+def _author_name(author: Any) -> str:
+    """Return the name of a ``[project]`` author table or a Poetry ``Name <email>`` string."""
+    if isinstance(author, dict):
+        name = author.get("name", "")
+    else:
+        name = re.sub(r"\s*<[^>]*>\s*$", "", str(author))
+    return name if isinstance(name, str) else ""
+
+
+def project_metadata(data: dict[str, Any]) -> list[str]:
+    """Return the name, version, description, authors and URLs.
+
+    The ``[project]`` table is used if the file has one, otherwise ``[tool.poetry]``.
+    Fields the file does not give are left out, and no email address is shown.
+    """
+    project = data.get("project")
+    poetry = data.get("tool", {}).get("poetry", {})
+    table = project if isinstance(project, dict) else poetry
+    items = [
+        f"{key}: {table[key]}"
+        for key in ("name", "version", "description")
+        if isinstance(table.get(key), str) and table[key]
+    ]
+    names = [name for name in map(_author_name, table.get("authors", [])) if name]
+    if names:
+        items.append(f"authors: {', '.join(names)}")
+    urls = dict(table.get("urls", {}))
+    if table is poetry:
+        urls.update(
+            (key, table[key])
+            for key in ("homepage", "repository", "documentation")
+            if isinstance(table.get(key), str)
+        )
+    items.extend(f"{label}: {url}" for label, url in urls.items())
+    return items
+
+
+def dependency_groups(data: dict[str, Any]) -> dict[str, list[str]]:
+    """Return the dependencies of each group.
+
+    ``[dependency-groups]`` is used if the file has it (``include-group`` entries are skipped),
+    otherwise Poetry's ``[tool.poetry.group.<name>.dependencies]`` tables.
+    """
+    if "dependency-groups" in data:
+        return {
+            name: [dep for dep in deps if isinstance(dep, str)]
+            for name, deps in data["dependency-groups"].items()
+        }
+    groups = data.get("tool", {}).get("poetry", {}).get("group", {})
+    return {
+        name: [_poetry_entry(dep, spec) for dep, spec in group.get("dependencies", {}).items()]
+        for name, group in groups.items()
+    }
+
+
 class _PyprojectDirective(SphinxDirective):
     """Base class: read ``pyproject.toml`` and render a list from it."""
 
@@ -106,12 +162,31 @@ class ExtraDependencies(_PyprojectDirective):
         return [f"{name}: {', '.join(deps)}" for name, deps in extras(data).items()]
 
 
+class ProjectMetadata(_PyprojectDirective):
+    """List the name, version, description, authors and URLs."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return project_metadata(data)
+
+
+class GroupDependencies(_PyprojectDirective):
+    """List each dependency group with its dependencies."""
+
+    def items(self, data: dict[str, Any]) -> list[str]:
+        return [
+            f"{name}: {', '.join(deps)}"
+            for name, deps in dependency_groups(data).items()
+        ]
+
+
 def setup(app: Sphinx) -> dict[str, Any]:
     """Register the directives with Sphinx."""
     # docutils lowercases the name in the source before looking it up.
     app.add_directive("dependencies", Dependencies)
     app.add_directive("optionaldependencies", OptionalDependencies)
     app.add_directive("extradependencies", ExtraDependencies)
+    app.add_directive("projectmetadata", ProjectMetadata)
+    app.add_directive("groupdependencies", GroupDependencies)
     return {
         "version": version("pyproject2sphinx"),
         "parallel_read_safe": True,

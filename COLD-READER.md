@@ -25,3 +25,14 @@ Stop when a round yields 0 new hard contradictions and every remaining guess is 
 
 ## Narrow check after round 3 (Haiku, edited sentences only; not a README round)
 Found and fixed in the README: ambiguous wording only (rush "your key" and how `retries` counts tries; eeclouds a null-only file (now stated, test added, RED on a hand break) and "any other system"; eepythontools naive-input failure points and the nesting-depth wording; pypilib which methods are excluded; p2s "that file" and Poetry's table named). The sentences changed by these fixes are untrialled.
+
+## Round 4 (fresh Sonnet, README-only copy, 2026-12-27, at the `features` README)
+Guesses 25 (the reader's cap), each checked against the code by a second Sonnet pass (read-only) and my own reading of the fixes. Kinds: A = README already answers, B = README silent and the code has a definite answer, C = implementation detail or vendor-side, D = README contradicts itself or the code. **A=19 B=3 C=2 D=1.** B left: where `[project]` URLs come from and their labels, a Poetry table with markers but no version, whether a missing file also fails a `-W` build. D fixed: the README said Poetry's `python` entry is skipped, but `GroupDependencies` lists it (README now says every entry is listed; test red by hand). Removed the redundant parenthetical in the search sentence.
+Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged" for the B gaps; no round 5 run. The two passes shared a method (both Sonnet), so agreement between them is not independent evidence.
+
+### After round 4 (2026-12-27)
+B gaps 9, 20, 24 each now have a README sentence and a test red by hand (24: a missing file raises the same docutils error as an argument and fails `-W`; the test pins "fails -W with that message", it was green under a reporter-warning variant). Round 5 not yet run.
+
+### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
+Round 5 (A/B/C/D 19/1/4/1). D: the README said a file with neither table renders nothing, but `GroupDependencies` still reads `[dependency-groups]` - fixed with a test. B fixed: Poetry URL labels and same-label overwrite. Round 6 not run.
+Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.
