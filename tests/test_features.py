@@ -164,3 +164,16 @@ def test_group_dependencies_list_every_poetry_entry_including_python(tmp_path: P
     text = build(tmp_path, pyproject, "GroupDependencies")
 
     assert _lines(text) == ["dev: python ^3.13, rich ^13"]
+
+
+def test_a_file_with_only_dependency_groups_renders_groups_and_nothing_else(
+    tmp_path: Path,
+) -> None:
+    pyproject = '[dependency-groups]\ntest = ["pytest"]\n'
+    others = ("Dependencies", "OptionalDependencies", "ExtraDependencies", "ProjectMetadata")
+
+    (tmp_path / "g").mkdir()
+    assert _lines(build(tmp_path / "g", pyproject, "GroupDependencies")) == ["test: pytest"]
+    for directive in others:
+        (tmp_path / directive).mkdir()
+        assert _lines(build(tmp_path / directive, pyproject, directive)) == []

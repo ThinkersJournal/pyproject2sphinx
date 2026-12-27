@@ -60,3 +60,26 @@ def test_a_missing_file_fails_a_warnings_as_errors_build(tmp_path: Path) -> None
 
     assert "no pyproject.toml in" in warnings.getvalue()
     assert app.statuscode != 0
+
+
+def test_poetry_url_keys_overwrite_a_same_named_url_in_place(tmp_path: Path) -> None:
+    pyproject = """
+[tool.poetry]
+name = "x"
+homepage = "https://example.org/key"
+repository = 5
+
+[tool.poetry.urls]
+homepage = "https://example.org/table"
+Homepage = "https://example.org/upper"
+repository = "https://example.org/repo-table"
+Other = "https://example.org/other"
+"""
+    text = build(tmp_path, pyproject, "ProjectMetadata")
+
+    assert text.count("homepage:") == 1
+    assert "homepage: https://example.org/key" in text
+    assert "https://example.org/table" not in text
+    assert "Homepage: https://example.org/upper" in text
+    assert "repository: https://example.org/repo-table" in text
+    assert text.index("homepage:") < text.index("Homepage:") < text.index("Other:")

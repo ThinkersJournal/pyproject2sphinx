@@ -32,3 +32,7 @@ Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged"
 
 ### After round 4 (2026-12-27)
 B gaps 9, 20, 24 each now have a README sentence and a test red by hand (24: a missing file raises the same docutils error as an argument and fails `-W`; the test pins "fails -W with that message", it was green under a reporter-warning variant). Round 5 not yet run.
+
+### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
+Round 5 (A/B/C/D 19/1/4/1). D: the README said a file with neither table renders nothing, but `GroupDependencies` still reads `[dependency-groups]` - fixed with a test. B fixed: Poetry URL labels and same-label overwrite. Round 6 not run.
+Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.
