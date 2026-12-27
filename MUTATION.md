@@ -49,3 +49,7 @@ Total 58. A file with 0 has no mutation site (only imports, docstrings, `pass`, 
 (src/pyproject2sphinx/__init__.py, 0)
 control: (src/pyproject2sphinx/pyproject2sphinx.py, 58)
 ```
+
+## Re-run at 4c6e30b (2026-12-27)
+
+The `src unchanged` note in the first paragraph is out of date: this branch changed `src/pyproject2sphinx/pyproject2sphinx.py` (+23 lines). cosmic-ray 8.9.0 on `src/pyproject2sphinx` (clean copy of the head), Python 3.14, 60 s per mutant, baseline `pytest` 28.4 s through `uv run` (passed first): **60 listed, 59 killed, 1 survived, 0 timeouts** (results database: KILLED 59, SURVIVED 1, every worker outcome NORMAL). The survivor is `is` to `==` in `_poetry_dependencies` (`pyproject2sphinx.py` line 41, `_is_optional(spec) is optional`): equivalent, reasoned not proven, because `_is_optional` is annotated `-> bool` and every return path is a bool (lines 32 and 33) and `optional` is a bool argument, so `is` and `==` agree. Real gaps: 0.
