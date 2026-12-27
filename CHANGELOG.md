@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (the number is allocated at gate time)
+
+- `ProjectMetadata` leaves out an author name that is only an email address (`a@b.com`); `Name <email>` and table forms were already handled.
+- Docstrings for the directives and `setup`.
+
 ## 0.3.0 - 2026-12-27 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** the `pyproject2sphinx` command (it did nothing) and the `click` dependency are removed.
