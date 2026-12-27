@@ -36,3 +36,6 @@ B gaps 9, 20, 24 each now have a README sentence and a test red by hand (24: a m
 ### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
 Round 5 (A/B/C/D 19/1/4/1). D: the README said a file with neither table renders nothing, but `GroupDependencies` still reads `[dependency-groups]` - fixed with a test. B fixed: Poetry URL labels and same-label overwrite. Round 6 not run.
 Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.
+
+### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
+Round 6 (25 guesses; A/B/C/D 20/4/1/0). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. B fixed: search starts at the source directory and walks to the filesystem root, URL values of any type are listed, file order for extras/groups/URLs, only the file read is tracked, no configuration values. Each B/D has a test, red by hand. Round 7 not yet run.
