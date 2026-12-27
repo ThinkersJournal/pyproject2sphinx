@@ -153,3 +153,14 @@ def test_a_project_table_equal_to_the_poetry_table_is_still_the_project_table(
     pyproject = f"[project]\n{both}[tool.poetry]\n{both}"
 
     assert _lines(build(tmp_path, pyproject, "ProjectMetadata")) == ["name: same"]
+
+
+def test_group_dependencies_list_every_poetry_entry_including_python(tmp_path: Path) -> None:
+    pyproject = (
+        '[tool.poetry.group.dev.dependencies]\n'
+        'python = "^3.13"\n'
+        'rich = {version = "^13", optional = true}\n'
+    )
+    text = build(tmp_path, pyproject, "GroupDependencies")
+
+    assert _lines(text) == ["dev: python ^3.13, rich ^13"]
