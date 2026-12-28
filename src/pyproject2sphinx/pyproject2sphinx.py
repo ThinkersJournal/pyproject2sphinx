@@ -100,7 +100,7 @@ def project_metadata(data: dict[str, Any]) -> list[str]:
             for key in ("homepage", "repository", "documentation")
             if isinstance(table.get(key), str)
         )
-    items.extend(f"{label}: {url}" for label, url in urls.items())
+    items.extend(f"{label}: {url}" for label, url in urls.items() if isinstance(url, str))
     return items
 
 

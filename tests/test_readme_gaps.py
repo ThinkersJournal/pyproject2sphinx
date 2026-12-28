@@ -83,3 +83,48 @@ Other = "https://example.org/other"
     assert "Homepage: https://example.org/upper" in text
     assert "repository: https://example.org/repo-table" in text
     assert text.index("homepage:") < text.index("Homepage:") < text.index("Other:")
+
+
+def test_project_urls_ignore_nonstring_values(tmp_path: Path) -> None:
+    pyproject = """
+[project]
+name = "x"
+[project.urls]
+Homepage = "https://example.org/home"
+BadNumber = 5
+BadBoolean = true
+BadArray = ["https://example.org/ignored"]
+BadTable = {url = "https://example.org/ignored"}
+Source = "https://example.org/src"
+"""
+    text = build(tmp_path, pyproject, "ProjectMetadata")
+
+    assert "Homepage: https://example.org/home" in text
+    assert "Source: https://example.org/src" in text
+    assert all(
+        label not in text for label in ("BadNumber", "BadBoolean", "BadArray", "BadTable")
+    )
+    assert text.index("Homepage:") < text.index("Source:")
+
+
+def test_poetry_urls_ignore_nonstring_values_and_keep_valid_overrides(tmp_path: Path) -> None:
+    pyproject = """
+[tool.poetry]
+name = "x"
+homepage = "https://example.org/key"
+repository = 5
+
+[tool.poetry.urls]
+homepage = 42
+BadNumber = 5
+Homepage = "https://example.org/upper"
+BadArray = ["https://example.org/ignored"]
+repository = "https://example.org/repo-table"
+"""
+    text = build(tmp_path, pyproject, "ProjectMetadata")
+
+    assert "homepage: https://example.org/key" in text
+    assert "Homepage: https://example.org/upper" in text
+    assert "repository: https://example.org/repo-table" in text
+    assert "BadNumber" not in text and "BadArray" not in text
+    assert text.index("homepage:") < text.index("Homepage:") < text.index("repository:")
